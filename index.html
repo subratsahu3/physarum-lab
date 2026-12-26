@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physarum Lab — Bio-Routing &amp; Transport Network Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot live" id="run-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Physarum Lab</h1>
+          <p class="subtitle">Emergent slime mold transport network simulator</p>
+        </div>
+      </div>
+
+      <div class="preset-strip" id="preset-strip"></div>
+
+      <div class="actions">
+        <button id="btn-pause" class="btn btn-primary" title="Space">Pause</button>
+        <button id="btn-step" class="btn" title="Advance one simulation step">Step</button>
+        <button id="btn-graph" class="btn" title="Toggle MST and corridor overlay (G)">Graph</button>
+        <button id="btn-pulse" class="btn" title="Re-energize nutrient gradients">Pulse</button>
+        <button id="btn-sonify" class="btn">Sound off</button>
+        <button id="btn-clear-trails" class="btn" title="C">Clear trails</button>
+        <button id="btn-reset" class="btn" title="R">Reset</button>
+        <button id="btn-save-json" class="btn">Save JSON</button>
+        <button id="btn-load-json" class="btn">Load JSON</button>
+        <button id="btn-save" class="btn">Save PNG</button>
+        <input id="file-json-input" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel">
+        <div class="panel-header">
+          <span>Brush tool</span>
+          <span class="meta" id="brush-hint">Keys 1–7</span>
+        </div>
+        <div class="brush-grid" id="brush-grid">
+          <button class="brush-btn active" data-brush="food">Nutrient</button>
+          <button class="brush-btn" data-brush="cut">Cut trail</button>
+          <button class="brush-btn" data-brush="wall">Wall</button>
+          <button class="brush-btn" data-brush="erase">Erase wall</button>
+          <button class="brush-btn" data-brush="repel">Repellent</button>
+          <button class="brush-btn" data-brush="colonyA">Spawn A</button>
+          <button class="brush-btn" data-brush="colonyB">Spawn B</button>
+        </div>
+        <div class="slider-row">
+          <label>Brush radius <span id="val-brushSize">7</span></label>
+          <input type="range" id="ctrl-brushSize" min="2" max="20" step="1" value="7" />
+        </div>
+
+        <div class="panel-header mt-group">
+          <span>Simulation parameters</span>
+        </div>
+        <div class="control-group">
+          <div class="slider-row">
+            <label>Agents <span id="val-targetAgents">18000</span></label>
+            <input type="range" id="ctrl-targetAgents" min="2000" max="40000" step="1000" value="18000" />
+          </div>
+          <div class="slider-row">
+            <label>Sensor angle (deg) <span id="val-sensorAngleDeg">32</span></label>
+            <input type="range" id="ctrl-sensorAngleDeg" min="12" max="85" step="1" value="32" />
+          </div>
+          <div class="slider-row">
+            <label>Sensor distance <span id="val-sensorDist">10</span></label>
+            <input type="range" id="ctrl-sensorDist" min="3" max="28" step="1" value="10" />
+          </div>
+          <div class="slider-row">
+            <label>Turn speed (deg) <span id="val-turnSpeedDeg">34</span></label>
+            <input type="range" id="ctrl-turnSpeedDeg" min="8" max="80" step="1" value="34" />
+          </div>
+          <div class="slider-row">
+            <label>Step size <span id="val-stepSize">1.25</span></label>
+            <input type="range" id="ctrl-stepSize" min="0.5" max="2.6" step="0.05" value="1.25" />
+          </div>
+          <div class="slider-row">
+            <label>Deposit <span id="val-deposit">0.72</span></label>
+            <input type="range" id="ctrl-deposit" min="0.1" max="1.6" step="0.02" value="0.72" />
+          </div>
+          <div class="slider-row">
+            <label>Diffusion <span id="val-diffusion">0.36</span></label>
+            <input type="range" id="ctrl-diffusion" min="0.05" max="0.85" step="0.01" value="0.36" />
+          </div>
+          <div class="slider-row">
+            <label>Decay <span id="val-decay">0.94</span></label>
+            <input type="range" id="ctrl-decay" min="0.82" max="0.99" step="0.005" value="0.94" />
+          </div>
+          <div class="slider-row">
+            <label>Food pull <span id="val-foodWeight">2.2</span></label>
+            <input type="range" id="ctrl-foodWeight" min="0" max="5" step="0.1" value="2.2" />
+          </div>
+        </div>
+
+        <div class="panel-header mt-group">
+          <span>Palette</span>
+        </div>
+        <div class="palette-strip" id="palette-strip"></div>
+      </aside>
+
+      <section class="viewport-col">
+        <div class="stats-bar">
+          <div class="stat">
+            <span class="stat-label">Nodes linked</span>
+            <span class="stat-value" id="stat-nodes">0 / 0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">MST ratio</span>
+            <span class="stat-value" id="stat-efficiency">0.00x</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Redundancy</span>
+            <span class="stat-value" id="stat-redundancy">0%</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Coverage</span>
+            <span class="stat-value" id="stat-coverage">0.0%</span>
+          </div>
+          <div class="stat stat-chart">
+            <span class="stat-label">Convergence</span>
+            <canvas id="sparkline-canvas"></canvas>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Frame rate</span>
+            <span class="stat-value" id="stat-fps">60 fps</span>
+          </div>
+        </div>
+
+        <div class="colony-bar hidden" id="colony-bar">
+          <span id="colony-label-a">Colony A 50%</span>
+          <div class="colony-track">
+            <div class="colony-fill-a" id="colony-fill-a" style="width: 50%"></div>
+          </div>
+          <span id="colony-label-b">Colony B 50%</span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="sim-canvas"></canvas>
+          <div class="canvas-overlay-caption" id="overlay-caption">Tokyo rail — drag to paint nutrients, cut corridors, or place walls</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "physarum-lab",
+  "version": "1.0.0",
+  "description": "Interactive Physarum slime mold transport network and bio-routing simulator",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check server.js && node --test tests/*.test.js"
+  },
+  "keywords": [
+    "physarum",
+    "slime-mold",
+    "simulation",
+    "transport-network",
+    "generative",
+    "canvas"
+  ],
+  "license": "MIT"
+}
